@@ -30,12 +30,25 @@ export interface KPIsResult {
   IT: number;                   // Interés total
   RET: number;                  // Ratio de endeudamiento total
   
-  // Datos adicionales
+  // Datos adicionales financieros
   monthlyIncome: number;        // Ingresos netos
   monthlyExpenses: number;      // Gastos fijos
   initialContribution: number;  // Aporte inicial disponible
-  valorMaxInmueble: number;  // Valor total de la propiedad (Monto crédito + Aporte inicial)
+  valorMaxInmueble: number;     // Valor total de la propiedad (Monto crédito + Aporte inicial)
   amortizationMethod: string;   // Método de amortización
+  
+  // Ubicación y preferencias
+  parroquia?: string;           // Parroquia
+  barrio?: string;              // Barrio
+  
+  // Características de la propiedad
+  bedrooms?: number;            // Cantidad de habitaciones
+  bathrooms?: number;           // Cantidad de baños
+  
+  // Servicios y amenidades cercanas
+  parks?: number;              // Parques cercanos (en 800m)
+  busStops?: number;           // Paradas de bus (en 800m)
+  healthCenters?: number;      // Centros de salud (en 800m)
   
   // Timestamp
   calculatedAt: string;         // Fecha y hora del cálculo

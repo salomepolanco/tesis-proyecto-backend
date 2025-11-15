@@ -59,8 +59,15 @@ Recibe los datos del formulario y calcula los KPIs financieros.
     "monthlyIncome": 2000,
     "monthlyExpenses": 800,
     "initialContribution": 10000,
-    "valorTotalPropiedad": 60000,
+    "valorMaxInmueble": 60000,
     "amortizationMethod": "francesa",
+    "parroquia": "CENTRO HISTÓRICO",
+    "barrio": "La Mariscal",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "parks": 5,
+    "busStops": 10,
+    "healthCenters": 2,
     "calculatedAt": "2024-01-15T10:30:00.000Z"
   },
   "message": "KPIs calculados y guardados exitosamente"
@@ -82,8 +89,22 @@ Verifica el estado del servidor.
 
 ## Campos Adicionales
 
+### Datos Financieros
 - **initialContribution**: Aporte inicial disponible del cliente
-- **valorTotalPropiedad**: Valor total de la propiedad (Monto del crédito + Aporte inicial)
+- **valorMaxInmueble**: Valor total de la propiedad (Monto del crédito + Aporte inicial)
+
+### Ubicación y Preferencias
+- **parroquia**: Parroquia seleccionada
+- **barrio**: Barrio seleccionado
+
+### Características de la Propiedad
+- **bedrooms**: Cantidad de habitaciones
+- **bathrooms**: Cantidad de baños
+
+### Servicios y Amenidades Cercanas
+- **parks**: Cantidad de parques cercanos (en 800m)
+- **busStops**: Cantidad de paradas de bus (en 800m)
+- **healthCenters**: Cantidad de centros de salud (en 800m)
 
 ## Archivos de Resultados
 

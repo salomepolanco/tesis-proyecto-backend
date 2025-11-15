@@ -127,6 +127,16 @@ export function calculateKPIs(formData: CreditFormData): KPIsResult {
     initialContribution,
     valorMaxInmueble,
     amortizationMethod: formData.amortizationMethod,
+    // Ubicación y preferencias
+    parroquia: formData.parroquia,
+    barrio: formData.barrio,
+    // Características de la propiedad
+    bedrooms: formData.bedrooms,
+    bathrooms: formData.bathrooms,
+    // Servicios y amenidades cercanas
+    parks: formData.parks,
+    busStops: formData.busStops,
+    healthCenters: formData.healthCenters,
     calculatedAt: new Date().toISOString()
   };
 }
