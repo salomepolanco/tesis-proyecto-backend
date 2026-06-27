@@ -43,21 +43,34 @@ class LangflowService {
   }
 
   /**
+   * Construye headers de autenticación según el tipo de API key
+   */
+  private buildHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+
+    if (this.apiKey.startsWith('sk-')) {
+      headers['x-api-key'] = this.apiKey;
+    } else {
+      headers['Authorization'] = `Bearer ${this.apiKey}`;
+      if (this.orgId) {
+        headers['X-DataStax-Current-Org'] = this.orgId;
+      }
+    }
+
+    return headers;
+  }
+
+  /**
    * Ejecuta un flujo de Langflow con el input proporcionado (texto)
    */
   async runFlow(inputValue: string, sessionId?: string): Promise<string> {
     const endpoint = `/api/v1/run/${this.flowId}`;
     const url = `${this.baseURL}${endpoint}`;
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${this.apiKey}`,
-    };
-
-    if (this.orgId) {
-      headers['X-DataStax-Current-Org'] = this.orgId;
-    }
+    const headers = this.buildHeaders();
 
     const body = {
       input_value: inputValue,
@@ -109,15 +122,7 @@ class LangflowService {
     const endpoint = `/api/v1/run/${this.flowId}`;
     const url = `${this.baseURL}${endpoint}`;
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${this.apiKey}`,
-    };
-
-    if (this.orgId) {
-      headers['X-DataStax-Current-Org'] = this.orgId;
-    }
+    const headers = this.buildHeaders();
 
     // Convertir el JSON a string para enviarlo como input_value
     const jsonString = JSON.stringify(jsonData, null, 2);
@@ -164,14 +169,45 @@ class LangflowService {
   }
 }
 
-// Crear instancia del servicio con configuración desde variables de entorno
-// Valores por defecto (deberían estar en .env en producción)
-const langflowService = new LangflowService({
-  baseURL: process.env.LANGFLOW_BASE_URL || 'https://aws-us-east-2.langflow.datastax.com/lf/07571f20-231a-4185-a1f4-8df17c861971',
-  apiKey: process.env.LANGFLOW_API_KEY || 'AstraCS:rGfGyhPDwWpmzbwBpwWyuEKY:38932156e893f8a6658c7f2e3e2f1c7b2265bd264680678bbb50124d572e4529',
-  orgId: process.env.LANGFLOW_ORG_ID || 'af46d4b7-e0b0-4377-b265-703ea8a67948',
-  flowId: process.env.LANGFLOW_FLOW_ID || '85a4587b-be74-432b-9a05-26e9045b4110',
-});
+function getRequiredEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(
+      `Variable de entorno requerida: ${name}. Copia .env.example a .env y configúrala.`
+    );
+  }
+  return value;
+}
+
+function createLangflowService(): LangflowService {
+  return new LangflowService({
+    baseURL: getRequiredEnv('LANGFLOW_BASE_URL').replace(/\/$/, ''),
+    apiKey: getRequiredEnv('LANGFLOW_API_KEY'),
+    orgId: process.env.LANGFLOW_ORG_ID?.trim() || undefined,
+    flowId: getRequiredEnv('LANGFLOW_FLOW_ID'),
+  });
+}
+
+let langflowServiceInstance: LangflowService | null = null;
+
+function getLangflowService(): LangflowService {
+  langflowServiceInstance ??= createLangflowService();
+  return langflowServiceInstance;
+}
+
+/** Reinicia el cliente (útil tras cambiar .env en desarrollo). */
+export function resetLangflowService(): void {
+  langflowServiceInstance = null;
+}
+
+const langflowService = {
+  runFlow(inputValue: string, sessionId?: string) {
+    return getLangflowService().runFlow(inputValue, sessionId);
+  },
+  runFlowWithJSON(jsonData: unknown, sessionId?: string) {
+    return getLangflowService().runFlowWithJSON(jsonData, sessionId);
+  },
+};
 
 export default langflowService;
 

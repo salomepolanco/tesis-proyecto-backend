@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { promises as fs } from 'fs';
@@ -60,8 +61,16 @@ app.post('/api/calculate-kpis', async (req: Request, res: Response) => {
       console.log('✅ Respuesta de Langflow recibida exitosamente');
     } catch (langflowError) {
       console.error('Error al llamar a Langflow:', langflowError);
-      // Continuar sin la respuesta de Langflow, pero registrar el error
-      langflowResponse = 'No se pudo obtener el análisis de Langflow en este momento. Por favor, intente nuevamente.';
+      const errorMessage =
+        langflowError instanceof Error ? langflowError.message : String(langflowError);
+
+      if (errorMessage.includes('not found')) {
+        langflowResponse =
+          'El flujo de Langflow configurado no existe. Verifica LANGFLOW_FLOW_ID en el .env del backend y reinicia el servidor.';
+      } else {
+        langflowResponse =
+          'No se pudo obtener el análisis de Langflow en este momento. Por favor, intente nuevamente.';
+      }
     }
 
     // Responder con los KPIs calculados y la respuesta de Langflow

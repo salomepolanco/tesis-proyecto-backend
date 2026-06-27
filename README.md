@@ -6,7 +6,10 @@ Backend desarrollado en TypeScript con Express para calcular KPIs financieros de
 
 ```bash
 npm install
+cp .env.example .env
 ```
+
+Edita `.env` con tus credenciales de Langflow. Ese archivo no se sube a GitHub (está en `.gitignore`).
 
 ## Desarrollo
 
@@ -14,7 +17,7 @@ npm install
 npm run dev
 ```
 
-El servidor se ejecutará en `http://localhost:3000`
+El servidor se ejecutará en `http://localhost:3001`
 
 ## Producción
 
